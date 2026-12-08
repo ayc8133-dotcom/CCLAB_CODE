@@ -44,10 +44,10 @@ function setup() {
 
   // input text box
   cityInput = createInput("location");
-  cityInput.position(20, 25);
+  cityInput.position(width/2 + 180, 85);
 
   submitButton = createButton("Submit");
-  submitButton.position(170, 25);
+  submitButton.position(width/2 + 330, 85);
   submitButton.mousePressed(submitCity);
 
   // create initial pollution particles
@@ -118,17 +118,17 @@ function draw() {
 
   // display information
   fill(21, 61, 17)
-  rect(0,0,250,200)
+  rect(0,0,250,150)
   
   fill(123, 221, 135);
   noStroke();
   textSize(16);
 
-  text("Wind Speed: " + windSpeed + " m/s", 20, 75);
-  text("Rainfall: " + rainfall + " mm/h", 20, 100);
-  text("Temperature: " + temp + "°C", 20, 125);
-  text("Air Quality Index: " + aqi, 20, 150);
-  text("Pollution Particles: " + particles.length, 20, 175);
+  text("Wind Speed: " + windSpeed + " m/s", 20, 25);
+  text("Rainfall: " + rainfall + " mm/h", 20, 50);
+  text("Temperature: " + temp + "°C", 20, 75);
+  text("Air Quality Index: " + aqi, 20, 100);
+  text("Pollution Particles: " + particles.length, 20, 125);
 }
 
 // wind speed and direction
