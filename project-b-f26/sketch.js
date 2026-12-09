@@ -15,8 +15,6 @@ var initialParticles = 150;
 var particleChangeSpeed = 2;
 
 var city;
-var lastCity = "";
-
 var connect = "&appid=";
 var apiKey = "fedac442416cac01baa40f8d36e9dd65";
 var unit = "&units=metric";
@@ -32,6 +30,9 @@ let windDirection = 0;
 let windX = 0;
 let windY = 0;
 
+let windSound;
+let rainSound;
+
 // flower and particle variables
 let particles = [];
 let seeds = [];
@@ -44,10 +45,10 @@ function setup() {
 
   // input text box
   cityInput = createInput("location");
-  cityInput.position(width/2 + 180, 85);
+  cityInput.position(width/2 + 180, 750);
 
   submitButton = createButton("Submit");
-  submitButton.position(width/2 + 330, 85);
+  submitButton.position(width/2 + 330, 750);
   submitButton.mousePressed(submitCity);
 
   // create initial pollution particles
@@ -183,15 +184,17 @@ class Seed {
   constructor(x, y, rad) {
     this.x = x;
     this.y = y;
-
+// growth parameters
     this.growth = 0;
     this.growthSpeed = 0.005;
-
+// stem height and flower size
     this.stemHeight = random(35, 55);
     this.flowerSize = random(15, 25);
-
+// bloom state
     this.bloomed = false;
     this.particleRemoved = false;
+// sway effect
+    this.swayOffset = random(TWO_PI);
   }
 
   grow() {
@@ -215,7 +218,10 @@ class Seed {
     push();
     translate(this.x, this.y);
     noStroke();
-
+    
+    let sway = sin(frameCount * 0.04 + this.swayOffset)
+           * windSpeed * 0.02;
+    
     // stage 1: seed
     if (this.growth < 0.25) {
       fill(36, 30, 30);
@@ -246,6 +252,9 @@ class Seed {
         this.growth, 0.65, 1, 5, this.flowerSize
       );
 
+      push();
+      rotate(sway);
+
       // stem
       stroke(50, 130, 60);
       strokeWeight(3);
@@ -260,6 +269,7 @@ class Seed {
       // flower petals
       push();
       translate(0, -this.stemHeight);
+      rotate(sway);
       fill(255, 190, 30);
 
       for (let i = 0; i < 8; i++) {
@@ -272,6 +282,8 @@ class Seed {
       circle(0, 0, flowerSize * 0.75);
 
       pop();
+
+      pop()
     }
 
     pop();
@@ -280,6 +292,10 @@ class Seed {
 
 // plant seeds
 function mousePressed() {
+  
+  let insideCanvas =
+  mouseX >= 0 && mouseX <= width &&
+  mouseY >= 0 && mouseY <= height;
 
   let clickedDisplay =
   mouseX >= 0 && mouseX <= 250 &&
@@ -296,7 +312,7 @@ function mousePressed() {
     }
   }
     
-  if (!clickedDisplay && !tooClose) {
+  if (insideCanvas && !clickedDisplay && !tooClose) {
     seeds.push(
       new Seed(mouseX, mouseY, 10)
     );
@@ -337,8 +353,43 @@ function drawSkyGradient() {
   }
 }
 
+// load sound files
+function preload() {
+  windSound = loadSound("assets/wind.mp3");
+  rainSound = loadSound("assets/rain.mp3");
+}
+
+// start ambient sound
+function startAmbientSound() {
+  userStartAudio();
+
+  if (windSound && windSound.isLoaded() && !windSound.isPlaying()) {
+    windSound.loop();
+  }
+
+  if (rainSound && rainSound.isLoaded() && !rainSound.isPlaying()) {
+    rainSound.loop();
+  }
+
+  updateAmbientSound();
+}
+
+// update ambient sound
+function updateAmbientSound() {
+
+  let windVolume = map(windSpeed, 0, 15, 0, 0.6);
+  windVolume = constrain(windVolume, 0, 0.6);
+
+  let rainVolume = map(rainfall, 0, 5, 0, 0.6);
+  rainVolume = constrain(rainVolume, 0, 0.6);
+
+  windSound.setVolume(windVolume, 0.5);
+  rainSound.setVolume(rainVolume, 0.5);
+}
+
 // submit city name
 function submitCity() {
+  // startAmbientSound();
   queryWeather();
   queryGeocoding();
 }
@@ -351,6 +402,7 @@ function drawData(data) {
   windDirection = data.wind.deg;
   temp = data.main.temp;
   updateWind();
+  // updateAmbientSound();
   
 // retrieve rainfall data
   rainfall = 0;

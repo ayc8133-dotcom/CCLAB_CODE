@@ -1,15 +1,31 @@
-html,
+
+/* Overall webpage */
 body {
+  background-color: #101b2b;
+  font-family: "Courier New", monospace;
+  color: #f5e6c8;
   margin: 0;
   padding: 0;
 }
 
-canvas {
-  display: block;
+/* Main content wrapper */
+.main-wrapper {
+  text-align: center;
+  padding: 30px;
 }
 
-.main-wrapper {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 50px 0;
+/* Main heading */
+h1 {
+  font-family: "Courier New", monospace;
+  font-size: 36px;
+  color: #f5d68b;
+  letter-spacing: 2px;
+  margin-bottom: 30px;
+}
+
+/* Canvas positioning */
+main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
